@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Pro – Think, Answer, Earn</title>
+<meta name="description" content="Quiz Pro: free online quiz game. Play Sports, Movies, General Knowledge and Science quizzes, earn coins and climb the leaderboard.">
+<style>
+:root{--bg:#050b2e;--bg2:#0b1a5c;--card:#0d1a55;--cyan:#38d6ff;--gold:#ffc61a;--gold2:#ff9d00;--ink:#fff;--mut:#a9b8ee;--ok:#2ee59d;--bad:#ff4d6d}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:"Trebuchet MS","Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 75% 20%,#1a3cc8 0%,transparent 60%),radial-gradient(900px 600px at 10% 90%,#2a1a8a 0%,transparent 60%),var(--bg);min-height:100vh;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.q-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.q-bg span{position:absolute;font-weight:900;color:#3a8bff;opacity:.13;font-size:90px}
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 5vw}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-style:italic;font-size:22px;background:none}
+.brand b{color:var(--gold)}
+nav{display:flex;gap:10px;align-items:center}
+.pill{background:#ffffff14;border:1px solid #ffffff26;border-radius:99px;padding:8px 16px;font-weight:700}
+.pill:hover{background:#ffffff26}
+main{position:relative;z-index:1;max-width:1200px;margin:auto;padding:0 5vw 40px}
+.screen{display:none}.screen.on{display:block}
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center;min-height:70vh}
+.logo{position:relative;width:150px;height:130px;margin-bottom:6px}
+.bubble{position:absolute;inset:26px 0 0;border:5px solid var(--cyan);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:0 0 18px var(--cyan),inset 0 0 18px #38d6ff66;display:grid;place-items:center;font-size:62px}
+.crown{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:44px;filter:drop-shadow(0 0 10px var(--gold))}
+h1{font-size:clamp(56px,9vw,112px);line-height:.95;font-style:italic;font-weight:900;letter-spacing:-2px;text-shadow:0 8px 30px #0008}
+h1 em{color:var(--gold);background:linear-gradient(#ffe066,#ff9d00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tag{font-size:24px;font-style:italic;font-weight:700;margin:14px 0 10px}
+.tag i{color:var(--gold);padding:0 8px}
+.sub{color:var(--mut);font-size:19px;max-width:30em;line-height:1.5}
+.sub b{color:var(--gold)}
+.cta{display:inline-flex;align-items:center;gap:14px;margin-top:26px;background:linear-gradient(#ffd23a,#ff9d00);color:#1b1200;font-weight:900;font-size:24px;padding:16px 36px;border-radius:99px;box-shadow:0 8px 0 #b86a00,0 14px 30px #ff9d0055;transition:transform .12s,box-shadow .12s}
+.cta:hover{transform:translateY(2px);box-shadow:0 6px 0 #b86a00,0 10px 24px #ff9d0055}
+.cta:active{transform:translateY(8px);box-shadow:0 0 0 #b86a00}
+.stage{position:relative;display:grid;place-items:center;min-height:420px}
+.trophy{font-size:min(46vw,300px);line-height:1;filter:drop-shadow(0 0 40px #ffc61a99);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(2deg)}}
+.stage .qm{position:absolute;font-weight:900;color:var(--cyan);text-shadow:0 0 20px #38d6ff99}
+.cats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:-10px}
+.cat{width:104px;padding:14px 8px;border-radius:18px;font-weight:800;text-align:center;box-shadow:0 8px 0 #0006;transform:rotate(-6deg);transition:transform .15s}
+.cat:nth-child(even){transform:rotate(5deg)}
+.cat:hover{transform:rotate(0) translateY(-6px)}
+.cat span{display:block;font-size:40px}
+.c-sports{background:#2a6bff}.c-movies{background:#7b2cff}.c-general{background:#1fb86a}.c-science{background:#ff3d8b}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);margin:34px 0 10px;text-align:center}
+.feats div{padding:6px 12px;border-left:1px solid #ffffff2a;font-weight:700;color:#dfe6ff}
+.feats div:first-child{border:0}
+.feats span{display:block;font-size:40px;margin-bottom:6px}
+.play{text-align:center;margin-top:20px;font-style:italic;font-weight:700;color:var(--mut)}
+.play b{color:var(--gold)}
+/* panels */
+.panel{background:#0a165acc;border:1px solid #4a6bff55;border-radius:26px;padding:clamp(18px,4vw,36px);max-width:760px;margin:20px auto;box-shadow:0 20px 60px #0007,0 0 40px #2a4bff22 inset}
+h2{font-size:30px;margin-bottom:6px}
+.lbl{margin:20px 0 10px;color:var(--mut);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.opt{background:#ffffff10;border:2px solid #ffffff22;border-radius:16px;padding:14px;font-weight:800;text-align:center;transition:.15s}
+.opt:hover{background:#ffffff22}
+.opt.sel{border-color:var(--gold);background:#ffc61a26;box-shadow:0 0 18px #ffc61a55}
+input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #ffffff33;background:#00000044;color:#fff;font:inherit;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{height:10px;background:#ffffff1f;border-radius:9px;overflow:hidden;margin:14px 0 22px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad));transform-origin:left;transition:transform 1s linear}
+.qt{font-size:clamp(21px,3.4vw,28px);line-height:1.3;font-weight:800;margin-bottom:20px}
+.ans{display:grid;gap:12px}
+.ans button{background:#ffffff12;border:2px solid #ffffff2a;border-radius:16px;padding:16px 18px;text-align:left;font-weight:700;font-size:18px;transition:.15s}
+.ans button:hover:not(:disabled){background:#ffffff26;transform:translateX(4px)}
+.ans button.ok{background:#2ee59d33;border-color:var(--ok)}
+.ans button.no{background:#ff4d6d33;border-color:var(--bad)}
+.big{font-size:64px;font-weight:900;color:var(--gold);text-align:center}
+.center{text-align:center}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn2{background:#ffffff1c;border:2px solid #ffffff33;border-radius:99px;padding:13px 26px;font-weight:800}
+.btn2:hover{background:#ffffff33}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+td,th{padding:12px 8px;text-align:left;border-bottom:1px solid #ffffff1f}
+th{color:var(--mut)}
+td:last-child,th:last-child{text-align:right}
+.ad{max-width:728px;min-height:90px;margin:18px auto;border:1px dashed #ffffff33;border-radius:12px;display:grid;place-items:center;color:#ffffff55;font-size:13px}
+footer{position:relative;z-index:1;text-align:center;color:var(--mut);padding:24px;font-size:14px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;text-align:center}.sub{margin:auto}.logo{margin:auto}.stage{min-height:300px}.feats{grid-template-columns:1fr 1fr;gap:18px}.feats div:nth-child(3){border:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="q-bg" aria-hidden="true"><span style="left:6%;top:12%">?</span><span style="left:46%;top:4%;font-size:60px">?</span><span style="left:90%;top:48%">?</span><span style="left:3%;top:70%;font-size:70px">?</span></div>
+
+<header>
+  <button class="brand pill" style="padding:6px 16px" onclick="show('home')" aria-label="Quiz Pro home">👑 Quiz <b>Pro</b></button>
+  <nav>
+    <span class="pill" title="Your coins">🪙 <span id="coins">0</span></span>
+    <button class="pill" onclick="board()">🏆 Leaderboard</button>
+  </nav>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="hero">
+    <div>
+      <div class="logo"><div class="crown">👑</div><div class="bubble">🧠</div></div>
+      <h1>Quiz <em>Pro</em></h1>
+      <p class="tag">Think<i>•</i>Answer<i>•</i>Earn</p>
+      <p class="sub">Test your knowledge, challenge your mind and climb the <b>leaderboard!</b></p>
+      <button class="cta" onclick="show('pick')">▶ Start Quiz ›</button>
+    </div>
+    <div class="stage">
+      <span class="qm" style="font-size:90px;left:6%;top:6%">?</span>
+      <span class="qm" style="font-size:60px;right:6%;top:0;color:var(--gold)">?</span>
+      <div class="trophy" aria-hidden="true">🏆</div>
+    </div>
+  </div>
+  <div class="cats">
+    <button class="cat c-sports" onclick="quick('sports')"><span>⚽</span>Sports</button>
+    <button class="cat c-movies" onclick="quick('movies')"><span>🎬</span>Movies</button>
+    <button class="cat c-general" onclick="quick('general')"><span>🌍</span>General</button>
+    <button class="cat c-science" onclick="quick('science')"><span>🧪</span>Science</button>
+  </div>
+  <div class="feats">
+    <div><span>🎮</span>Multiple Categories</div>
+    <div><span>📶</span>Easy • Medium • Hard Levels</div>
+    <div><span>🪙</span>Earn Coins</div>
+    <div><span>🏆</span>Climb the Leaderboard</div>
+  </div>
+  <p class="play">Play Smart… <b>Be a Quiz Pro!</b></p>
+  <!-- AD SLOT 1: paste your AdSense code here -->
+  <div class="ad">Ad space</div>
+</section>
+
+<!-- PICK -->
+<section id="pick" class="screen">
+  <div class="panel">
+    <h2>Set up your quiz</h2>
+    <p class="sub">5 questions, 15 seconds each. Faster answers earn bonus coins.</p>
+    <p class="lbl">Your name</p>
+    <input id="name" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
+    <p class="lbl">Category</p>
+    <div class="grid" id="catGrid"></div>
+    <p class="lbl">Level</p>
+    <div class="grid" id="lvlGrid"></div>
+    <div class="center"><button class="cta" onclick="start()">▶ Start Quiz</button></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen">
+  <div class="panel">
+    <div class="row"><b id="qn"></b><b id="qs">🪙 0</b><b id="qtm">15s</b></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qt" id="qt"></div>
+    <div class="ans" id="ans"></div>
+  </div>
+  <!-- AD SLOT 2 -->
+  <div class="ad">Ad space</div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen">
+  <div class="panel center">
+    <div style="font-size:70px" id="rEmoji">🏆</div>
+    <h2 id="rTitle"></h2>
+    <div class="big" id="rCoins"></div>
+    <p class="sub" id="rText" style="margin:auto"></p>
+    <div class="btns">
+      <button class="cta" style="margin:0;font-size:20px;padding:13px 28px" onclick="start()">↻ Play again</button>
+      <button class="btn2" onclick="show('pick')">Change setup</button>
+      <button class="btn2" onclick="board()">🏆 Leaderboard</button>
+    </div>
+  </div>
+</section>
+
+<!-- BOARD -->
+<section id="board" class="screen">
+  <div class="panel">
+    <h2>🏆 Leaderboard</h2>
+    <p class="sub">Top scores on this device.</p>
+    <table><thead><tr><th>#</th><th>Player</th><th>Level</th><th>Coins</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="btns"><button class="cta" style="margin:0;font-size:20px;padding:13px 28px" onclick="show('pick')">▶ Play now</button></div>
+  </div>
+</section>
+</main>
+
+<footer>© Quiz Pro · Play Smart, Be a Quiz Pro!</footer>
+
+<script>
+// [question, correct, wrong, wrong, wrong, level 0=easy 1=medium 2=hard]
+const Q={
+sports:[
+["How many players from one team are on the field in a football (soccer) match?","11","9","10","12",0],
+["How many rings are on the Olympic flag?","5","4","6","7",0],
+["Which country won the 2022 FIFA World Cup?","Argentina","France","Brazil","Croatia",1],
+["Which city hosted the 2016 Summer Olympics?","Rio de Janeiro","London","Tokyo","Beijing",1],
+["In which year were the first modern Olympic Games held?","1896","1900","1888","1912",2],
+["How many Grand Slam singles titles did Rafael Nadal win?","22","20","24","18",2]],
+movies:[
+["Which animated film features a clownfish named Nemo?","Finding Nemo","Shrek","Madagascar","Cars",0],
+["Bollywood is the Hindi film industry based in which city?","Mumbai","Chennai","Kolkata","Delhi",0],
+["Who directed the film Titanic (1997)?","James Cameron","Steven Spielberg","Ridley Scott","Peter Jackson",1],
+["Which film won Best Picture at the 2020 Oscars?","Parasite","1917","Joker","Ford v Ferrari",1],
+["What was Disney's first full-length animated feature film?","Snow White and the Seven Dwarfs","Bambi","Pinocchio","Cinderella",2],
+["Who directed Pulp Fiction (1994)?","Quentin Tarantino","Martin Scorsese","David Fincher","Guy Ritchie",2]],
+general:[
+["What is the capital of India?","New Delhi","Mumbai","Kolkata","Chennai",0],
+["How many days are there in a leap year?","366","365","364","367",0],
+["Which is the largest ocean on Earth?","Pacific Ocean","Atlantic Ocean","Indian Ocean","Arctic Ocean",1],
+["Which is the smallest continent by land area?","Australia (Oceania)","Europe","Antarctica","South America",1],
+["Who wrote the book \"The Discovery of India\"?","Jawaharlal Nehru","Mahatma Gandhi","Rabindranath Tagore","S. Radhakrishnan",2],
+["Which country has the most time zones, counting its overseas territories?","France","Russia","USA","China",2]],
+science:[
+["What is the chemical formula of water?","H₂O","CO₂","O₂","NaCl",0],
+["Which planet is known as the Red Planet?","Mars","Venus","Jupiter","Mercury",0],
+["Which part of the cell is called its powerhouse?","Mitochondria","Nucleus","Ribosome","Golgi body",1],
+["Which gas do plants absorb for photosynthesis?","Carbon dioxide","Oxygen","Nitrogen","Hydrogen",1],
+["What is the atomic number of carbon?","6","12","8","14",2],
+["What is the approximate speed of light in a vacuum?","3 × 10⁸ m/s","3 × 10⁶ m/s","3 × 10¹⁰ m/s","3 × 10⁵ m/s",2]]};
+const CATS=[["sports","⚽","Sports"],["movies","🎬","Movies"],["general","🌍","General"],["science","🧪","Science"]];
+const LVLS=["Easy","Medium","Hard"],PTS=[10,20,30],SECS=15;
+let cat="sports",lvl=0,qs=[],i=0,score=0,right=0,t=0,tm=null,locked=false;
+const $=id=>document.getElementById(id);
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function show(id){clearInterval(tm);document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);$("coins").textContent=store("qp_coins")||0}
+function chips(el,list,cur,fn){el.innerHTML="";list.forEach((x,n)=>{const b=document.createElement("button");b.className="opt"+(cur===x[0]?" sel":"");b.textContent=x[1];b.onclick=()=>fn(x[0]);el.appendChild(b)})}
+function draw(){chips($("catGrid"),CATS.map(c=>[c[0],c[1]+" "+c[2]]),cat,v=>{cat=v;draw()});chips($("lvlGrid"),LVLS.map((l,n)=>[n,l]),lvl,v=>{lvl=v;draw()})}
+function quick(c){cat=c;draw();show("pick")}
+document.querySelector(".cta").addEventListener("click",draw);
+function start(){
+  const name=$("name").value.trim();if(name)store("qp_name",name);
+  const pool=shuf(Q[cat]).sort((a,b)=>Math.abs(a[5]-lvl)-Math.abs(b[5]-lvl));
+  qs=shuf(pool.slice(0,5));i=0;score=0;right=0;show("quiz");next()}
+function next(){
+  if(i>=qs.length)return end();
+  const q=qs[i];locked=false;t=SECS;
+  $("qn").textContent="Question "+(i+1)+"/"+qs.length;$("qs").textContent="🪙 "+score;
+  $("qt").textContent=q[0];
+  const a=$("ans");a.innerHTML="";
+  shuf(q.slice(1,5)).forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>pick(b,o===q[1]);b.dataset.c=o===q[1]?1:0;a.appendChild(b)});
+  tick(true);clearInterval(tm);tm=setInterval(tick,1000)}
+function tick(first){
+  if(!first)t--;
+  $("qtm").textContent=Math.max(t,0)+"s";
+  const bar=$("bar");bar.style.transition="none";bar.style.transform="scaleX("+Math.max(t,0)/SECS+")";
+  if(!first&&t<=0){clearInterval(tm);pick(null,false)}}
+function pick(btn,ok){
+  if(locked)return;locked=true;clearInterval(tm);
+  document.querySelectorAll("#ans button").forEach(b=>{b.disabled=true;if(b.dataset.c==="1")b.classList.add("ok")});
+  if(ok){right++;score+=PTS[lvl]+Math.floor(t/5)}else if(btn)btn.classList.add("no");
+  $("qs").textContent="🪙 "+score;
+  setTimeout(()=>{i++;next()},1100)}
+function end(){
+  const total=(store("qp_coins")||0)+score;store("qp_coins",total);
+  const name=store("qp_name")||"Player";
+  if(score>0){const b=store("qp_board")||[];b.push({n:name,l:LVLS[lvl],s:score});b.sort((x,y)=>y.s-x.s);store("qp_board",b.slice(0,10))}
+  const p=right/qs.length;
+  $("rEmoji").textContent=p===1?"🏆":p>=.6?"🎉":"💪";
+  $("rTitle").textContent=p===1?"Perfect score!":p>=.6?"Great job, "+name+"!":"Good try, "+name+"!";
+  $("rCoins").textContent="🪙 +"+score;
+  $("rText").textContent=right+" of "+qs.length+" correct. You now have "+total+" coins.";
+  show("result")}
+function board(){
+  const b=store("qp_board")||[],r=$("rows");
+  r.innerHTML=b.length?"":"<tr><td colspan='4'>No scores yet. Play a quiz to get on the board.</td></tr>";
+  b.forEach((x,n)=>{const tr=document.createElement("tr");[["🥇","🥈","🥉"][n]||n+1,x.n,x.l,x.s].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});r.appendChild(tr)});
+  show("board")}
+$("name").value=store("qp_name")||"";draw();show("home");
+</script>
+</body>
+</html>
